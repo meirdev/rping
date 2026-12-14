@@ -13,11 +13,15 @@ jobs:
     permissions:
       contents: write
 
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runs-on }}
 
     strategy:
       matrix:
-        BUILD_TARGET: [x86_64-unknown-linux-musl]
+        include:
+          - BUILD_TARGET: x86_64-unknown-linux-musl
+            runs-on: ubuntu-latest
+          - BUILD_TARGET: aarch64-unknown-linux-musl
+            runs-on: ubuntu-24.04-arm
 
     steps:
       - uses: actions/checkout@v4
@@ -28,8 +32,13 @@ jobs:
       - name: Build
         run: cargo build --release --target ${{ matrix.BUILD_TARGET }}
 
+      - name: Rename binary
+        run: |
+          mkdir -p dist
+          cp target/${{ matrix.BUILD_TARGET }}/release/rping dist/rping-${{ matrix.BUILD_TARGET }}
+
       - name: Update binaries to release
         uses: softprops/action-gh-release@v2
         if: github.ref_type == 'tag'
         with:
-          files: target/${{ matrix.BUILD_TARGET }}/release/rping
+          files: dist/rping-${{ matrix.BUILD_TARGET }}
