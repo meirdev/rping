@@ -2,6 +2,10 @@
 name = "rping"
 version = "0.9.0"
 edition = "2024"
+description = "A packet generation tool designed for simulating high-volume network traffic."
+license = "MIT"
+repository = "https://github.com/meirdev/rping"
+homepage = "https://github.com/meirdev/rping"
 
 [dependencies]
 bytesize = "2.3.1"
